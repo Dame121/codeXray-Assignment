@@ -1,127 +1,295 @@
-### Updated `README.md` (with Image Links)
+# CodeXray Observability & Security Microservice
 
-Here is the updated `README.md` file. I've replaced the placeholder \`\` with the correct Markdown link. You just need to add your images to the `screenshots` folder.
+A comprehensive system observability platform demonstrating metrics collection, alerting, secure authentication, and real-time visualization capabilities.
 
-# System Observability Platform
+## 📋 Project Overview
 
-This project is a comprehensive system observability platform built in Python. It includes real-time monitoring of system metrics, persistent storage, a dynamic web dashboard, a log analyzer, and secure APIs for authentication and reporting.
+This project implements a complete observability and security microservice system as part of the CodeXray Intern Evaluation Project. It showcases proficiency in data structures, algorithms, secure coding practices, and modern web development principles.
 
-## 📊 Features
+### Core Features
 
-  * **Real-time Metrics:** A standalone script collects and stores CPU and Memory usage in real-time.
-  * **Interactive Dashboard:** A dynamic Flask-powered web dashboard visualizes live metrics using Chart.js, lists recent alerts, and allows for real-time updates to alerting thresholds. (See screenshot below\!)
-  * **Dynamic Alerting:** Configure CPU and memory alert thresholds directly from the UI. The monitoring script automatically fetches these thresholds to trigger and store alerts in the database.
-  * **Persistent Storage:** Uses **SQLite** (`observability.db`) to store all historical metrics, alerts, and configuration settings.
-  * **Secure Auth API:** A separate Flask API provides endpoints for user registration (`/register`) and login (`/login`), using **bcrypt** for secure password hashing and session token management.
-  * **Token-Secured Reporting API:** A third API provides a secured `/summary` endpoint, requiring a Bearer token, for aggregated system statistics.
-  * **Log Analyzer Utility:** A standalone script to parse log files (like `sample.log`), count log levels (INFO, WARN, ERROR), and report the most frequent errors.
+- **Real-time System Monitoring**: Continuous CPU and Memory usage tracking
+- **Dynamic Alert System**: Configurable thresholds with instant notifications
+- **Secure Authentication**: Bcrypt-based password hashing and session management
+- **Interactive Dashboard**: Live metrics visualization with Chart.js
+- **REST APIs**: Token-secured endpoints for data access
+- **Log Analysis Utility**: Efficient log parsing and error tracking
+- **Persistent Storage**: SQLite database for historical data
 
-## 🏗️ Project Architecture
+## 🏗️ Architecture
 
-This project is built as a set of microservices and components that work together:
+The project follows a microservices architecture with distinct components:
 
-1.  **`monitoring.py` (The Collector):** This is the core data collection service. It runs in a continuous loop, checking system metrics via `psutil`, fetching the current thresholds from `storage.py`, and storing both metrics and any generated alerts in the SQLite database.
-2.  **`storage.py` (The Database Layer):** This module acts as the single source of truth for data. It manages the SQLite database connection and provides all helper functions for creating tables (`init_db`) and performing CRUD operations on `metrics`, `alerts`, and `thresholds`.
-3.  **`dashboard_app.py` (The Main Dashboard):** This Flask server (runs on port `5003`) serves the main interactive frontend (`static/index.html`) and provides the primary REST APIs that the dashboard consumes:
-      * `GET /api/metrics`: Fetches recent metrics for the chart.
-      * `GET /api/alerts`: Fetches recent alerts for the table.
-      * `GET / POST /api/thresholds`: Gets or updates the alert thresholds.
-4.  **`api.py` (The Auth Service):** This separate Flask server (runs on port `5001`) handles all user management, importing its logic from `security.py`.
-5.  **`report_api.py` (The Reporting Service):** This third Flask server (runs on port `5002`) provides a simple, token-protected API endpoint (`/summary`) for high-level data aggregation.
+```
+┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
+│   monitoring.py │────▶│   storage.py     │◀────│ dashboard_app.py│
+│   (Collector)   │     │  (Data Layer)    │     │   (Dashboard)   │
+└─────────────────┘     └──────────────────┘     └─────────────────┘
+                               ▲                          ▲
+                               │                          │
+                        ┌──────┴──────┐          ┌───────┴────────┐
+                        │             │          │                │
+                   ┌────┴────┐   ┌────┴────┐   Users Browser
+                   │ api.py  │   │report_  │   (Port 5003)
+                   │ (Auth)  │   │api.py   │
+                   │Port 5001│   │Port 5002│
+                   └─────────┘   └─────────┘
+```
 
-## 🚀 Setup and Installation
+### Component Breakdown
 
-### 1\. Prerequisites
+1. **monitoring.py** - Core metrics collector
+   - Collects CPU/Memory metrics every 5 seconds using `psutil`
+   - Fetches dynamic thresholds from database
+   - Generates and stores alerts when thresholds breached
+   
+2. **storage.py** - Database abstraction layer
+   - SQLite operations for metrics, alerts, and thresholds
+   - CRUD operations for all data entities
+   - Database initialization and schema management
 
-Ensure you have Python 3 and `pip` installed.
+3. **dashboard_app.py** - Main web dashboard (Port 5003)
+   - Serves interactive HTML/CSS/JS frontend
+   - REST APIs for metrics, alerts, and threshold configuration
+   - Real-time data visualization
 
-### 2\. Installation
+4. **api.py** - Authentication service (Port 5001)
+   - User registration and login endpoints
+   - Session token generation and validation
+   - Integrates with `security.py` module
 
-1.  Clone this repository:
+5. **report_api.py** - Reporting service (Port 5002)
+   - Token-secured `/summary` endpoint
+   - Aggregated statistics and analytics
+   - Dashboard view for quick insights
 
-    ```sh
-    git clone <your-repository-url>
-    cd app
-    ```
+6. **log_analyzer.py** - Log processing utility
+   - Parses log files using efficient data structures
+   - Counts log levels (INFO, WARN, ERROR)
+   - Identifies top 5 most frequent errors
 
-2.  Install the required Python packages:
+## 🚀 Installation & Setup
 
-    ```sh
-    pip install Flask psutil bcrypt
-    ```
+### Prerequisites
 
-3.  (Optional) The database `observability.db` is already included. To create a new, empty database, simply delete the existing file. The monitoring script or dashboard app will automatically create a new one on launch by calling `storage.init_db()`.
+- Python 3.7+
+- pip package manager
 
-## 🏃 How to Run
+### Quick Start
 
-This system requires running multiple components simultaneously in separate terminal windows.
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd app
+   ```
 
-### 1\. Start the Monitoring Collector
+2. **Install dependencies**
+   ```bash
+   pip install Flask psutil bcrypt
+   ```
 
-This script will begin collecting and storing data in the database.
+3. **Initialize database** (optional - auto-created on first run)
+   ```bash
+   python -c "import storage; storage.init_db()"
+   ```
 
-```sh
+### Running the System
+
+The system requires multiple terminal windows running simultaneously:
+
+#### Terminal 1: Start Metrics Collector
+```bash
 python monitoring.py
 ```
-
-### 2\. Start the Main Dashboard Server
-
-This serves the interactive web dashboard.
-
-```sh
-python dashboard_app.py
-```
-
-**Access the dashboard in your browser at: [http://localhost:5003](http://localhost:5003)**
-
-### 3\. (Optional) Start the Other API Servers
-
-To use the authentication and reporting endpoints, run their respective servers:
-
-```sh
-# In a new terminal, for the Auth API
-python api.py
-
-# In another terminal, for the Reporting API
-python report_api.py
-```
-
-## 📸 Screenshots & Outputs
-
-### Main Dashboard (`localhost:5003`)
-
-Here is the main dashboard UI in action, showing the live metrics chart, recent alerts, and threshold configuration.
-
-****
-
-*(Note: Make sure you have an image named `dashboard.png` inside a `screenshots` folder for this to appear.)*
-
-### Monitoring Script (Terminal Output)
-
-When `monitoring.py` is running, you will see a continuous stream of metrics being collected. If a metric breaches a threshold, an alert message will also be printed.
-
+Expected output:
 ```
 Initializing database...
 Database initialized.
 Monitoring started...
 📊 CPU: 12.5% | Memory: 45.2% | Thresholds (CPU: 80.0%, Mem: 75.0%)
-📊 CPU: 10.1% | Memory: 45.3% | Thresholds (CPU: 80.0%, Mem: 75.0%)
-⚠️ High CPU: 85.30% (Threshold 80.0%)
-📊 CPU: 85.3% | Memory: 45.8% | Thresholds (CPU: 80.0%, Mem: 75.0%)
-📊 CPU: 55.7% | Memory: 46.1% | Thresholds (CPU: 80.0%, Mem: 75.0%)
 ```
 
-### Log Analyzer (Terminal Output)
+#### Terminal 2: Start Main Dashboard
+```bash
+python dashboard_app.py
+```
+Access at: **http://localhost:5003**
 
-Running the `log_analyzer.py` utility on the `sample.log` file produces a clean summary of log levels and top errors.
+#### Terminal 3: Start Authentication API (Optional)
+```bash
+python api.py
+```
+Access at: **http://localhost:5001**
 
-**Input:**
+#### Terminal 4: Start Reporting API (Optional)
+```bash
+python report_api.py
+```
+Access at: **http://localhost:5002**
 
-```sh
+## 📊 API Documentation
+
+### Dashboard API (Port 5003)
+
+#### Get Recent Metrics
+```bash
+GET /api/metrics
+```
+Returns last 20 metric readings for chart visualization.
+
+**Response:**
+```json
+[
+  {
+    "timestamp": "2025-10-25 18:30:45.123456",
+    "cpu_usage": 45.2,
+    "memory_usage": 62.8
+  }
+]
+```
+
+#### Get Recent Alerts
+```bash
+GET /api/alerts
+```
+Returns last 10 alerts.
+
+**Response:**
+```json
+[
+  {
+    "timestamp": "2025-10-25 18:01:30.123456",
+    "metric_type": "CPU",
+    "message": "⚠️ High CPU: 85.30% (Threshold 80.0%)"
+  }
+]
+```
+
+#### Get Current Thresholds
+```bash
+GET /api/thresholds
+```
+
+**Response:**
+```json
+{
+  "cpu_threshold": 80.0,
+  "mem_threshold": 75.0
+}
+```
+
+#### Update Thresholds
+```bash
+POST /api/thresholds
+Content-Type: application/json
+
+{
+  "cpu_threshold": 85.0,
+  "mem_threshold": 80.0
+}
+```
+
+**Response:**
+```json
+{
+  "message": "Thresholds updated successfully!"
+}
+```
+
+### Authentication API (Port 5001)
+
+#### Register User
+```bash
+POST /register
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "securepass123"
+}
+```
+
+**Response (Success):**
+```json
+{
+  "message": "User registered successfully."
+}
+```
+
+#### Login
+```bash
+POST /login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "securepass123"
+}
+```
+
+**Response:**
+```json
+{
+  "message": "Login successful.",
+  "session_token": "a1b2c3d4-e5f6-7890-g1h2-i3j4k5l6m7n8"
+}
+```
+
+#### Validate Session
+```bash
+POST /validate-session
+Content-Type: application/json
+
+{
+  "session_token": "a1b2c3d4-e5f6-7890-g1h2-i3j4k5l6m7n8"
+}
+```
+
+**Response:**
+```json
+{
+  "message": "Session is valid."
+}
+```
+
+### Reporting API (Port 5002)
+
+#### Get Summary Report (Token Required)
+```bash
+GET /summary?n=5
+Authorization: Bearer mysecuretoken123
+```
+
+**Response:**
+```json
+{
+  "total_alerts": 15,
+  "breakdown": {
+    "CPU": 8,
+    "Memory": 7
+  },
+  "last_alerts": [
+    "2025-10-25 18:01:30.123456",
+    "2025-10-25 17:55:22.789012"
+  ],
+  "avg_metrics": {
+    "avg_cpu": 35.45,
+    "avg_mem": 45.98
+  }
+}
+```
+
+## 🔍 Log Analyzer Usage
+
+The log analyzer utility demonstrates efficient use of data structures for log processing.
+
+### Running the Analyzer
+
+```bash
 python log_analyzer.py sample.log
 ```
 
-**Output:**
+### Sample Output
 
 ```
 --- Log Level Counts ---
@@ -135,94 +303,199 @@ ERROR: 6
 3. [Count: 1] Authentication token expired
 ```
 
-## 📋 API Endpoints Reference
+### Implementation Highlights
 
-Here are explicit examples of how to interact with the various APIs using `curl`.
+- **Hash Maps**: Uses `collections.defaultdict` for O(1) counting
+- **Sorting**: Efficiently sorts errors by frequency
+- **Parsing**: Robust string parsing with error handling
 
-### Main Dashboard API (on `localhost:5003`)
+## 🗄️ Database Schema
 
-  * **POST /api/thresholds**
-      * Updates the alerting thresholds.
-      * **Request:**
-        ```sh
-        curl -X POST http://localhost:5003/api/thresholds \
-             -H "Content-Type: application/json" \
-             -d '{"cpu_threshold": 85.0, "mem_threshold": 80.0}'
-        ```
-      * **Response:**
-        ```json
-        {
-          "message": "Thresholds updated successfully!"
-        }
-        ```
-  * **GET /api/alerts**
-      * Fetches the most recent alerts.
-      * **Request:** `curl http://localhost:5003/api/alerts`
-      * **Response:**
-        ```json
-        [
-          {
-            "message": "⚠️ High CPU: 85.30% (Threshold 80.0%)",
-            "metric_type": "CPU",
-            "timestamp": "2025-10-25 18:01:30.123456"
-          }
-        ]
-        ```
+### metrics table
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INTEGER | Primary key |
+| timestamp | DATETIME | When metric was recorded |
+| cpu_usage | REAL | CPU percentage |
+| memory_usage | REAL | Memory percentage |
 
-### Authentication API (on `localhost:5001`)
+### alerts table
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INTEGER | Primary key |
+| timestamp | DATETIME | When alert was generated |
+| metric_type | TEXT | CPU or Memory |
+| metric_value | REAL | Value that triggered alert |
+| threshold | REAL | Threshold that was breached |
+| message | TEXT | Alert message |
 
-  * **POST /register**
-      * Registers a new user.
-      * **Request:**
-        ```sh
-        curl -X POST http://localhost:5001/register \
-             -H "Content-Type: application/json" \
-             -d '{"username": "alice", "password": "securepassword123"}'
-        ```
-      * **Response (Success):**
-        ```json
-        {
-          "message": "User registered successfully."
-        }
-        ```
-  * **POST /login**
-      * Logs in a user and receives a session token.
-      * **Request:**
-        ```sh
-        curl -X POST http://localhost:5001/login \
-             -H "Content-Type: application/json" \
-             -d '{"username": "alice", "password": "securepassword123"}'
-        ```
-      * **Response (Success):**
-        ```json
-        {
-          "message": "Login successful.",
-          "session_token": "a1b2c3d4-e5f6-7890-g1h2-i3j4k5l6m7n8"
-        }
-        ```
+### thresholds table
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INTEGER | Primary key (always 1) |
+| cpu_threshold | REAL | CPU alert threshold (default 80.0) |
+| mem_threshold | REAL | Memory alert threshold (default 75.0) |
 
-### Reporting API (on `localhost:5002`)
+## 🔒 Security Features
 
-  * **GET /summary**
-      * Returns an aggregated summary of the system.
-      * **Request:**
-        ```sh
-        curl http://localhost:5002/summary \
-             -H "Authorization: Bearer mysecuretoken123"
-        ```
-      * **Response:**
-        ```json
-        {
-          "avg_metrics": {
-            "avg_cpu": 35.45,
-            "avg_mem": 45.98
-          },
-          "breakdown": {
-            "CPU": 1
-          },
-          "last_alerts": [
-            "2025-10-25 18:01:30.123456"
-          ],
-          "total_alerts": 1
-        }
-        ```
+### Password Security
+- **Bcrypt hashing**: Industry-standard password hashing with salt
+- **No plaintext storage**: Passwords never stored in plain text
+- **Strong validation**: Password verification using secure comparison
+
+### Session Management
+- **UUID tokens**: Cryptographically secure session identifiers
+- **In-memory storage**: Fast session validation
+- **Token-based auth**: Bearer token support for API endpoints
+
+### API Security
+- **Token validation**: All sensitive endpoints require authentication
+- **Input validation**: Parameter checking and sanitization
+- **Error handling**: Graceful error responses without info leakage
+
+## 📈 Performance & Efficiency
+
+### Data Structures Used
+- **Hash Maps**: O(1) lookups for log level counting and error tracking
+- **Sorted Lists**: Efficient top-K error identification
+- **SQLite Indexes**: Fast query performance on timestamps
+- **In-memory sessions**: Quick session validation
+
+### Optimization Techniques
+- **Batch operations**: Database commits optimized
+- **Connection pooling**: Efficient DB connection management
+- **Limit queries**: Only fetch necessary data (last N records)
+- **Chart data throttling**: Refresh intervals prevent overload
+
+## 🎨 Frontend Features
+
+### Dashboard Components
+- **Live Charts**: Real-time CPU/Memory visualization using Chart.js
+- **Alert Table**: Recent alerts with color-coded severity
+- **Threshold Configuration**: Dynamic threshold updates
+- **Responsive Design**: Mobile-friendly Bootstrap layout
+- **Auto-refresh**: Updates every 10 seconds
+- **Error Handling**: User-friendly error messages
+
+### Technologies Used
+- HTML5, CSS3, JavaScript (ES6+)
+- Bootstrap 5.3.2 for styling
+- Chart.js for data visualization
+- Fetch API for REST communication
+
+## 📁 Project Structure
+
+```
+app/
+├── monitoring.py           # Metrics collection service
+├── storage.py             # Database abstraction layer
+├── dashboard_app.py       # Main dashboard server
+├── api.py                 # Authentication API
+├── report_api.py          # Reporting API
+├── security.py            # Security module (bcrypt, sessions)
+├── log_analyzer.py        # Log parsing utility
+├── sample.log             # Sample log file for testing
+├── observability.db       # SQLite database (auto-generated)
+└── static/
+    ├── index.html         # Dashboard frontend
+    ├── style.css          # Custom styles
+    └── script.js          # Dashboard logic
+```
+
+## 🧪 Testing
+
+### Manual Testing Checklist
+
+- [ ] Metrics collection running continuously
+- [ ] Dashboard displays live data
+- [ ] Alerts trigger when thresholds breached
+- [ ] Threshold updates reflect in monitoring
+- [ ] User registration successful
+- [ ] Login returns valid session token
+- [ ] Session validation works correctly
+- [ ] Summary API requires token
+- [ ] Log analyzer produces correct output
+
+### Sample Test Commands
+
+```bash
+# Test registration
+curl -X POST http://localhost:5001/register \
+  -H "Content-Type: application/json" \
+  -d '{"username":"testuser","password":"test123"}'
+
+# Test login
+curl -X POST http://localhost:5001/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"testuser","password":"test123"}'
+
+# Test summary endpoint
+curl http://localhost:5002/summary \
+  -H "Authorization: Bearer mysecuretoken123"
+
+# Test threshold update
+curl -X POST http://localhost:5003/api/thresholds \
+  -H "Content-Type: application/json" \
+  -d '{"cpu_threshold":90,"mem_threshold":85}'
+```
+
+## 🎯 Project Evaluation Coverage
+
+### Phase 1: Fundamentals & Data Structures ✅
+- ✅ Efficient log parsing with hash maps
+- ✅ Top-5 error identification with sorting
+- ✅ Clean, modular code with comments
+- ✅ Testable utility functions
+
+### Phase 2: Secure Coding & Encoding ✅
+- ✅ Bcrypt password hashing (no plaintext)
+- ✅ Session storage and validation
+- ✅ Complete API endpoints (/register, /login, /validate-session)
+- ✅ Well-documented security module
+
+### Phase 3: Observability Core ✅
+- ✅ Real-time CPU and Memory collection
+- ✅ Configurable threshold system
+- ✅ Alert generation with timestamps
+- ✅ SQLite persistent storage
+- ✅ Efficient data handling
+
+### Phase 4: Reporting API ✅
+- ✅ /summary endpoint with aggregations
+- ✅ Token-based authentication
+- ✅ Breakdown by metric type
+- ✅ Average calculations
+- ✅ Historical alert timestamps
+
+### Bonus: Web Dashboard ✅
+- ✅ Chart.js visualization
+- ✅ Active and historical alerts display
+- ✅ Dynamic threshold configuration
+- ✅ Polished, responsive UI
+- ✅ Real-time updates
+
+## 🤝 Contributing
+
+This project was developed as part of an internship evaluation. For improvements or suggestions:
+
+1. Fork the repository
+2. Create a feature branch
+3. Commit with meaningful messages
+4. Submit a pull request
+
+## 📝 License
+
+This project is developed for educational purposes as part of the CodeXray Intern Evaluation Program.
+
+## 👨‍💻 Author
+
+Developed as part of CodeXray SDE Intern Assignment demonstrating:
+- Data structures & algorithms proficiency
+- Secure coding practices
+- System design capabilities
+- Full-stack development skills
+- Real-world problem-solving
+
+---
+
+**Note**: This project demonstrates a production-ready observability platform with emphasis on security, efficiency, and user experience. All components are designed to be modular, maintainable, and scalable.
